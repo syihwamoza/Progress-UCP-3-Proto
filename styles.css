@@ -1085,50 +1085,6 @@ a {
   flex-shrink: 0;
 }
 
-.file-card__icon-btn {
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--gray-200);
-  background: var(--white);
-  color: var(--blue-400);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-}
-
-.file-card__icon-btn:hover {
-  background: var(--primary-50);
-  border-color: var(--primary-200);
-  color: var(--primary-800);
-}
-
-.file-card__icon-btn--danger:hover {
-  background: var(--red-50);
-  border-color: var(--red-400);
-  color: var(--red-700);
-}
-
-.report-grid .file-card__download-label {
-  display: none;
-}
-
-.report-grid .file-card__download-btn {
-  width: 30px;
-  padding: 0;
-}
-
-.file-card__input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  pointer-events: none;
-}
-
 .file-card__icon {
   width: 36px;
   height: 36px;

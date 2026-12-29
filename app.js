@@ -2,34 +2,8 @@
    LPPM PORTAL — UTBJ BANDUNG (Interactive Reviewer Prototype R01–R04)
    ========================================================================== */
 
-const STORAGE_KEY = "lppm_utbj_reviewer_v1";
+const STORAGE_KEY = "lppm_utbj_reviewer_v2";
 const PAGE_SIZE = 4;
-const ALLOWED_EXTENSIONS = ["pdf", "doc", "docx"];
-const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB
-
-// Simpan Blob URL sementara untuk unduhan file nyata selama sesi tab aktif
-const uploadedFileBlobs = new Map();
-
-function getUploadKey(route, id, slot) {
-  return `${route}:${id}:${slot}`;
-}
-
-function formatFileSizeIndo(file) {
-  const ext = (file.name.split(".").pop() || "FILE").toUpperCase();
-  const bytes = file.size;
-  if (bytes >= 1024 * 1024) {
-    return `${ext} • ${(bytes / (1024 * 1024)).toFixed(1).replace(".", ",")} MB`;
-  }
-  const kb = Math.max(1, Math.round(bytes / 1024));
-  return `${ext} • ${kb} KB`;
-}
-
-function getSlotLabel(slot) {
-  if (slot === "proposal") return "File Proposal";
-  if (slot === "progressReport") return "Laporan Kemajuan";
-  if (slot === "finalReport") return "Laporan Akhir";
-  return "Laporan";
-}
 
 const state = {
   data: loadData(),
@@ -609,28 +583,9 @@ function updateFormControlsUI() {
   }
 }
 
-function renderFileCard(fileObj, emptyText, slot) {
-  const inputId = `uploadInput-${slot}`;
-  const slotLabel = getSlotLabel(slot);
-  const fileInputHtml = `<input type="file" id="${inputId}" class="file-card__input" data-upload-slot="${escapeHtml(slot)}" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-label="Unggah ${escapeHtml(slotLabel)}" />`;
-
+function renderFileCard(fileObj, emptyText) {
   if (!fileObj) {
-    return `
-      <div class="file-card file-card--empty">
-        <span>${escapeHtml(emptyText)}</span>
-        <div class="file-card__actions">
-          <button type="button" class="btn btn--secondary btn--sm" data-trigger-upload="${escapeHtml(slot)}" title="Upload ${escapeHtml(slotLabel)}">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-              <polyline points="17 8 12 3 7 8"/>
-              <line x1="12" y1="3" x2="12" y2="15"/>
-            </svg>
-            <span>Upload</span>
-          </button>
-          ${fileInputHtml}
-        </div>
-      </div>
-    `;
+    return `<div class="file-card file-card--empty">${escapeHtml(emptyText)}</div>`;
   }
 
   return `
@@ -650,127 +605,17 @@ function renderFileCard(fileObj, emptyText, slot) {
         </div>
       </div>
       <div class="file-card__actions">
-        <button type="button" class="btn btn--secondary btn--sm file-card__download-btn" data-download="${escapeHtml(fileObj.name)}" data-download-slot="${escapeHtml(slot)}" title="Unduh ${escapeHtml(fileObj.name)}" aria-label="Unduh ${escapeHtml(fileObj.name)}">
+        <button type="button" class="btn btn--secondary btn--sm" data-download="${escapeHtml(fileObj.name)}" title="Unduh ${escapeHtml(fileObj.name)}" aria-label="Unduh ${escapeHtml(fileObj.name)}">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
             <polyline points="7 10 12 15 17 10"/>
             <line x1="12" y1="15" x2="12" y2="3"/>
           </svg>
-          <span class="file-card__download-label">Unduh</span>
+          <span>Unduh</span>
         </button>
-        <button type="button" class="file-card__icon-btn" data-trigger-upload="${escapeHtml(slot)}" title="Ganti ${escapeHtml(slotLabel)}" aria-label="Ganti ${escapeHtml(slotLabel)}">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-            <polyline points="17 8 12 3 7 8"/>
-            <line x1="12" y1="3" x2="12" y2="15"/>
-          </svg>
-        </button>
-        <button type="button" class="file-card__icon-btn file-card__icon-btn--danger" data-remove-slot="${escapeHtml(slot)}" title="Hapus ${escapeHtml(slotLabel)}" aria-label="Hapus ${escapeHtml(slotLabel)}">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="3 6 5 6 21 6"/>
-            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
-            <path d="M10 11v6"/>
-            <path d="M14 11v6"/>
-            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
-          </svg>
-        </button>
-        ${fileInputHtml}
       </div>
     </div>
   `;
-}
-
-function handleFileUpload(item, slot, file) {
-  if (!file) return;
-  const ext = (file.name.split(".").pop() || "").toLowerCase();
-  if (!ALLOWED_EXTENSIONS.includes(ext)) {
-    showToast({
-      badge: "GAGAL",
-      messageHtml: `Format file <strong>${escapeHtml(file.name)}</strong> tidak didukung. Gunakan file PDF, DOC, atau DOCX.`,
-      variant: "error",
-      duration: 5000,
-    });
-    return;
-  }
-
-  if (file.size > MAX_UPLOAD_BYTES) {
-    showToast({
-      badge: "GAGAL",
-      messageHtml: `Ukuran file <strong>${escapeHtml(file.name)}</strong> melebihi batas maksimal 10 MB.`,
-      variant: "error",
-      duration: 5000,
-    });
-    return;
-  }
-
-  const key = getUploadKey(state.route, item.id, slot);
-  const oldUrl = uploadedFileBlobs.get(key);
-  if (oldUrl) URL.revokeObjectURL(oldUrl);
-  uploadedFileBlobs.set(key, URL.createObjectURL(file));
-
-  const uploadedAt = new Date().toLocaleDateString("id-ID");
-  const sizeFormatted = formatFileSizeIndo(file);
-
-  if (slot === "proposal") {
-    const hadPrevious = Boolean(item.fileName);
-    item.fileName = file.name;
-    item.fileSize = sizeFormatted;
-    item.proposalMeta = { uploadedAt, userUploaded: true };
-    saveData();
-    render();
-    showToast({
-      badge: "BERHASIL",
-      messageHtml: hadPrevious
-        ? `File Proposal berhasil diganti menjadi <strong>${escapeHtml(file.name)}</strong> (${escapeHtml(sizeFormatted)}).`
-        : `File Proposal <strong>${escapeHtml(file.name)}</strong> berhasil diunggah (${escapeHtml(sizeFormatted)}).`,
-      variant: "success",
-      duration: 4500,
-    });
-  } else {
-    const hadPrevious = Boolean(item[slot]);
-    item[slot] = {
-      name: file.name,
-      size: sizeFormatted,
-      uploadedAt,
-      userUploaded: true,
-    };
-    saveData();
-    render();
-    showToast({
-      badge: "BERHASIL",
-      messageHtml: hadPrevious
-        ? `${escapeHtml(getSlotLabel(slot))} berhasil diganti menjadi <strong>${escapeHtml(file.name)}</strong> (${escapeHtml(sizeFormatted)}).`
-        : `${escapeHtml(getSlotLabel(slot))} <strong>${escapeHtml(file.name)}</strong> berhasil diunggah (${escapeHtml(sizeFormatted)}).`,
-      variant: "success",
-      duration: 4500,
-    });
-  }
-}
-
-function handleFileRemove(item, slot) {
-  const key = getUploadKey(state.route, item.id, slot);
-  const oldUrl = uploadedFileBlobs.get(key);
-  if (oldUrl) {
-    URL.revokeObjectURL(oldUrl);
-    uploadedFileBlobs.delete(key);
-  }
-
-  if (slot === "proposal") {
-    item.fileName = "";
-    item.fileSize = "";
-    item.proposalMeta = null;
-  } else {
-    item[slot] = null;
-  }
-
-  saveData();
-  render();
-  showToast({
-    badge: "INFO SISTEM",
-    messageHtml: `${escapeHtml(getSlotLabel(slot))} telah dihapus. Anda dapat mengunggah file baru kapan saja.`,
-    variant: "info",
-    duration: 4000,
-  });
 }
 
 function renderDetailView(container) {
@@ -988,7 +833,7 @@ function renderDetailView(container) {
           <div><strong>1:</strong><br />Sangat Kurang</div>
           <div><strong>2:</strong><br />Kurang</div>
           <div><strong>3:</strong><br />Cukup</div>
-          <div><strong>4:</strong> Baik</div>
+          <div><strong>4:</strong><br />Baik</div>
           <div><strong>5:</strong><br />Sangat Baik</div>
         </div>
 
@@ -1034,53 +879,12 @@ function renderDetailView(container) {
   container.querySelectorAll("[data-download]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const fileName = btn.getAttribute("data-download");
-      const slot = btn.getAttribute("data-download-slot");
-      const blobUrl = uploadedFileBlobs.get(getUploadKey(state.route, item.id, slot));
-      if (blobUrl) {
-        const a = document.createElement("a");
-        a.href = blobUrl;
-        a.download = fileName;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        showToast({
-          badge: "INFO SISTEM",
-          messageHtml: `Mengunduh file <strong>${escapeHtml(fileName)}</strong>.`,
-          variant: "info",
-          duration: 3000,
-        });
-      } else {
-        showToast({
-          badge: "INFO SISTEM",
-          messageHtml: `Simulasi unduhan file <strong>${escapeHtml(fileName)}</strong> berhasil dimulai.`,
-          variant: "info",
-          duration: 3500,
-        });
-      }
-    });
-  });
-
-  container.querySelectorAll("[data-trigger-upload]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const slot = btn.getAttribute("data-trigger-upload");
-      const input = document.getElementById(`uploadInput-${slot}`);
-      if (input) input.click();
-    });
-  });
-
-  container.querySelectorAll("[data-upload-slot]").forEach((input) => {
-    input.addEventListener("change", (e) => {
-      const slot = input.getAttribute("data-upload-slot");
-      const file = e.target.files?.[0];
-      if (file) handleFileUpload(item, slot, file);
-      input.value = "";
-    });
-  });
-
-  container.querySelectorAll("[data-remove-slot]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const slot = btn.getAttribute("data-remove-slot");
-      handleFileRemove(item, slot);
+      showToast({
+        badge: "INFO SISTEM",
+        messageHtml: `Simulasi unduhan file <strong>${escapeHtml(fileName)}</strong> berhasil dimulai.`,
+        variant: "info",
+        duration: 3500,
+      });
     });
   });
 
