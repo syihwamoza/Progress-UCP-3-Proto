@@ -476,9 +476,7 @@ function renderListView(container) {
       `
           : `
         <div class="table-footer">
-          <span class="table-footer__info">Menampilkan ${pageItems.length} dari ${filtered.length} ${copy.unit}${
-            filtered.length !== totalAll ? ` (filter aktif)` : ""
-          }</span>
+          <span class="table-footer__info">Menampilkan ${pageItems.length} dari ${filtered.length} ${copy.unit}</span>
           <div class="pagination" role="navigation" aria-label="Navigasi halaman">
             <button type="button" class="page-btn" data-page="${f.page - 1}" ${f.page <= 1 ? "disabled" : ""}>Sebelumnya</button>
             ${paginationBtns}
