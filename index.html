@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LPPM Portal — UTBJ Bandung (Reviewer Prototype)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css?v=11" />
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <header class="topbar" role="banner">
+    <div class="topbar__left">
+      <button
+        type="button"
+        class="topbar__menu-toggle"
+        id="sidebarToggle"
+        aria-label="Tampilkan atau sembunyikan menu"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="18" x2="21" y2="18" />
+        </svg>
+      </button>
+      <a href="#proposal" class="brand" id="brandHome" aria-label="LPPM Portal UTBJ Bandung">
+        <img
+          src="logo-utbj.png"
+          onerror="this.onerror=null;this.src='file:///C:/Users/Lenovo/.gemini/antigravity/brain/8a02ccce-e0b8-40ff-8c19-a23d42b92bf3/.user_uploaded/media_1798562626482_ec7a5c40.png';"
+          alt="Logo Universitas Tunas Bangsa Jaya"
+          class="brand__logo"
+          width="40"
+          height="40"
+        />
+        <div class="brand__text">
+          <span class="brand__title">LPPM PORTAL</span>
+          <span class="brand__subtitle">UTBJ BANDUNG</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="topbar__right">
+      <div class="topbar__divider" aria-hidden="true"></div>
+      <div class="user-profile">
+        <div class="user-profile__avatar" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+        </div>
+        <div class="user-profile__info">
+          <span class="user-profile__name">Dr. H. Sulaiman</span>
+          <span class="user-profile__role">Reviewer</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Workspace Shell -->
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Menu Operasional">
+      <div>
+        <div class="sidebar__label">MENU OPERASIONAL</div>
+        <nav class="sidebar__nav">
+          <button
+            type="button"
+            class="nav-item is-active"
+            data-route="proposal"
+            id="navProposal"
+          >
+            <svg class="nav-item__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="14" rx="2" />
+              <path d="M8 20h8" />
+              <path d="M12 18v2" />
+              <path d="M7 10h10" />
+              <path d="M7 14h6" />
+            </svg>
+            <span>Daftar Proposal</span>
+          </button>
+
+          <button
+            type="button"
+            class="nav-item"
+            data-route="penelitian"
+            id="navPenelitian"
+          >
+            <svg class="nav-item__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 3h6" />
+              <path d="M10 3v6l-5 8.5A2 2 0 0 0 6.72 20.5h10.56A2 2 0 0 0 19 17.5L14 9V3" />
+              <path d="M7.5 15h9" />
+            </svg>
+            <span>Daftar Penelitian</span>
+          </button>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- Backdrop for mobile drawer -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+    <!-- Main Workspace -->
+    <main class="main-workspace" id="mainWorkspace">
+      <!-- Dynamic view rendered by app.js -->
+    </main>
+  </div>
+
+  <!-- Confirmation Modal (R02 & R04 State 3) -->
+  <div
+    class="modal-overlay"
+    id="confirmModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="confirmModalTitle"
+    hidden
+  >
+    <div class="modal-card">
+      <div class="modal-card__header">
+        <div class="modal-card__title-wrap">
+          <span class="modal-card__icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+              <line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
+          </span>
+          <h2 class="modal-card__title" id="confirmModalTitle">Konfirmasi</h2>
+        </div>
+        <button
+          type="button"
+          class="modal-card__close"
+          id="confirmModalClose"
+          aria-label="Tutup dialog"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <p class="modal-card__message" id="confirmModalMessage">
+        Kirim penilaian untuk proposal ini?
+      </p>
+      <div class="modal-card__actions">
+        <button type="button" class="btn btn--secondary btn--modal" id="confirmCancelBtn">
+          Batal
+        </button>
+        <button type="button" class="btn btn--primary btn--modal" id="confirmSubmitBtn">
+          Ya
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top-Right Notification Toast Container (Success / Info / Error) -->
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js?v=5"></script>
+</body>
+</html>
